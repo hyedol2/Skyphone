@@ -1,40 +1,31 @@
 # SkyPhone 1.0
 
-음성 또는 텍스트 명령으로 AI가 Android 화면을 이해하고 조작하도록 돕는 접근성 기반 에이전트 앱입니다.
+Opensky처럼 **음성/텍스트로 말하면 AI가 폰 화면을 보고 탭·스크롤·입력을 대신** 해주는 안드로이드 앱.
 
-## 주요 기능
-- 플로팅 버튼과 명령 패널
-- 음성 인식 및 텍스트 명령
-- 화면 요소 분석 및 선택적 스크린샷 전송
-- 탭, 스크롤, 텍스트 입력, 앱 실행 등 자동화
-- 민감한 작업 확인 및 단계 제한 옵션
-- Google Gemini, OpenAI, OpenRouter, Ollama 등 OpenAI 호환 API 연결
+## 기능
+- **플로팅 버튼(S)**: 어느 앱 위에서든 표시. 드래그로 이동(가장자리에 붙음), 탭하면 명령 패널, 실행 중에는 ■ 로 바뀌고 탭하면 즉시 중지
+- **음성 명령**: 패널의 🎤 (실시간 받아쓰기, 끝나면 자동 실행 옵션). 언어 선택 가능
+- **빠른 로컬 명령(AI·API 키 불필요)**: `뒤로`, `홈`, `최근 앱`, `알림`, `아래로 스크롤`, `위로 스크롤`, `유튜브 열어줘`, `open chrome`
+- **AI 에이전트**: 화면 요소 목록(+옵션: 스크린샷)을 모델에 보내고 탭/스크롤/입력/앱 실행/버튼을 반복 수행 (최대 단계 설정)
+- **안전장치**: 결제·구매·전송·삭제 등 민감한 버튼은 항상 허용/취소 창, `모든 행동 전 확인` 옵션, 비밀번호 칸 불가침, 프롬프트 규칙
+- **포인터 표시**: 탭 직전에 붉은 원으로 위치를 보여줌
+- **완료 안내**: 토스트 + 음성(TTS)
+- **연결 가능한 모델**: Google Gemini, OpenAI, OpenRouter, 같은 와이파이의 Ollama, 직접 입력(OpenAI 호환이면 모두)
 
-## 빌드
-GitHub Actions의 **Build APK** 워크플로를 실행하면 Debug APK를 생성하고 `skyphone-debug-apk` 아티팩트로 업로드합니다.
+## APK 만들기
+- **GitHub Actions(설치 불필요)**: 이 폴더를 GitHub 리포에 올리면 `.github/workflows/build.yml`이 빌드. Actions > 실행 > Artifacts에서 `app-debug.apk` 다운로드
+- **Android Studio**: 폴더 열기 > Sync > `Build > Build APK(s)`
+- **명령줄**: JDK 17 + Android SDK 있으면 `gradle assembleDebug`
 
-로컬 빌드에는 JDK 17, Android SDK, Gradle 8.7이 필요합니다.
+## 처음 설정
+1. 앱 실행 > `1. 접근성 설정 열기` > SkyPhone 켜기 (Android 13+에서 APK로 설치했다면 앱 정보 > ⋮ > `제한된 설정 허용` 먼저)
+2. `2. 마이크 권한 허용`
+3. AI 연결 선택 + API 키 입력 > 저장 (Gemini 키는 Google AI Studio에서 발급)
+4. 아무 앱에서 S 버튼 탭 > 말하거나 입력
 
-```bash
-gradle assembleDebug
-```
-
-APK 경로: `app/build/outputs/apk/debug/app-debug.apk`
-
-## 최초 설정
-1. 앱에서 접근성 설정을 열고 SkyPhone 서비스를 활성화합니다.
-2. 음성 명령을 사용하려면 마이크 권한을 허용합니다.
-3. AI 제공자, API 주소, API 키, 모델 이름을 설정하고 저장합니다.
-4. 플로팅 버튼을 눌러 명령을 입력하거나 말합니다.
-
-## 개인정보 및 안전
-- 화면 정보와 스크린샷은 설정한 AI API 서버로 전송될 수 있습니다. 민감한 화면에서는 사용하지 마세요.
-- API 키는 앱의 로컬 저장소에 보관됩니다.
-- 결제, 구매, 전송, 삭제 등 민감한 동작은 실행 전에 내용을 확인하세요.
-- 접근성 권한은 화면 읽기 및 조작에 사용되므로 신뢰할 수 있는 빌드만 설치하세요.
-
-## 기술
-- Kotlin
-- Android AccessibilityService
-- Android SpeechRecognizer / TextToSpeech
-- OpenAI 호환 Chat Completions API
+## 주의
+- 화면 내용(옵션 시 스크린샷)이 설정한 API 서버로 전송됩니다. 민감한 화면에서는 쓰지 마세요.
+- 보안 화면(FLAG_SECURE, 은행 앱 등)은 스크린샷이 검게 나옵니다.
+- API 키는 기기 내부 저장소에 평문 저장됩니다.
+- 음성 인식은 기기의 음성 인식 서비스(보통 Google 앱)를 사용합니다.
+- 플로팅 버튼을 끄면(설정) 패널을 열 수 없으니, 그땐 앱 화면의 `바로 실행`을 쓰세요.

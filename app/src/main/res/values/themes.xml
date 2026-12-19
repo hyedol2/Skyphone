@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.SkyPhone" parent="Theme.AppCompat.DayNight.DarkActionBar" />
+</resources>

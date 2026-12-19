@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">SkyPhone</string>
+    <string name="service_desc">AI가 화면을 읽고 탭, 스크롤, 입력을 대신 수행합니다.</string>
+</resources>
