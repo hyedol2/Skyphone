@@ -67,6 +67,12 @@ class AgentService : AccessibilityService() {
 
     fun applyBubble() { overlay?.applyBubble() }
 
+    fun notifyBubble(message: String) { overlay?.showMessage(message) }
+
+    fun updateVoiceState(listening: Boolean, level: Float = 0f) {
+        overlay?.setListening(listening, level)
+    }
+
     // ---------- 작업 제어 ----------
 
     private fun updateRunning(b: Boolean) {
@@ -77,13 +83,18 @@ class AgentService : AccessibilityService() {
     fun startTask(task: String) {
         if (running) { log("이미 실행 중입니다. 먼저 중지하세요."); return }
         updateRunning(true)
+        overlay?.showMessage("작업을 시작했어요")
         worker.execute {
             try {
-                Thread.sleep(700) // 패널이 닫히고 원래 앱에 포커스가 돌아올 때까지
+                Thread.sleep(140) // 패널이 닫히고 화면이 돌아올 최소 시간만 대기
                 val local = tryLocal(task)
-                if (local != null) log("명령: $task -> $local") else runAgent(task)
+                if (local != null) {
+                    log("명령: $task -> $local")
+                    overlay?.showMessage(local)
+                } else runAgent(task)
             } catch (e: Exception) {
                 log("오류: ${e.message}")
+                overlay?.showMessage("오류: ${e.message?.take(55) ?: "실행 실패"}")
             } finally {
                 updateRunning(false)
                 log("종료")
@@ -91,7 +102,10 @@ class AgentService : AccessibilityService() {
         }
     }
 
-    fun stop() { running = false }
+    fun stop() {
+        running = false
+        overlay?.showMessage("작업을 중지하고 있어요")
+    }
 
     /** AI 없이 바로 처리하는 짧은 명령들 */
     private fun tryLocal(cmd: String): String? {
@@ -122,7 +136,7 @@ class AgentService : AccessibilityService() {
                 return LlmClient.decide(prefs, SYSTEM_PROMPT, prompt, shot)
             } catch (e: Exception) {
                 last = e
-                if (i == 1) Thread.sleep(2000)
+                if (i == 1) Thread.sleep(350)
             }
         }
         throw last ?: RuntimeException("알 수 없는 오류")
@@ -146,7 +160,7 @@ class AgentService : AccessibilityService() {
             lastDump = screen
             val shot = if (prefs.useVision) {
                 overlay?.setHidden(true)
-                Thread.sleep(150)
+                Thread.sleep(80)
                 val s = screenshotBase64()
                 overlay?.setHidden(false)
                 s
@@ -155,7 +169,7 @@ class AgentService : AccessibilityService() {
             val prompt = buildString {
                 append("작업: $task\n\n지금까지 한 행동:\n")
                 if (history.isEmpty()) append("(없음)\n")
-                else history.takeLast(10).forEach { append("- $it\n") }
+                else history.takeLast(6).forEach { append("- $it\n") }
                 if (unchanged && history.isNotEmpty())
                     append("\n(주의: 직전 행동 후 화면이 바뀌지 않았습니다. 다른 방법을 시도하세요.)\n")
                 append("\n현재 화면 (${screenW}x${screenH}):\n$screen")
@@ -189,6 +203,7 @@ class AgentService : AccessibilityService() {
                 "finish" -> {
                     val m = a.optString("message")
                     log("완료: $m")
+                    overlay?.showMessage(m, 4000L)
                     toast(m)
                     speak(m)
                     return
@@ -197,7 +212,8 @@ class AgentService : AccessibilityService() {
             }
             history.add("${call.name}($a) -> $result")
             log("[$step] ${describe(call)} -> $result")
-            Thread.sleep(700)
+            overlay?.showMessage(describe(call))
+            Thread.sleep(if (call.name == "scroll") 220 else 90)
         }
         log("최대 단계(${prefs.maxSteps})에 도달해 멈춤")
     }
@@ -240,9 +256,9 @@ class AgentService : AccessibilityService() {
         var counter = 0
 
         fun walk(n: AccessibilityNodeInfo) {
-            if (counter >= 120 || !n.isVisibleToUser) return
-            val text = n.text?.toString()?.take(60) ?: ""
-            val desc = n.contentDescription?.toString()?.take(60) ?: ""
+            if (counter >= 100 || !n.isVisibleToUser) return
+            val text = n.text?.toString()?.take(48) ?: ""
+            val desc = n.contentDescription?.toString()?.take(48) ?: ""
             val interesting = n.isClickable || n.isEditable || n.isScrollable ||
                 n.isCheckable || text.isNotBlank() || desc.isNotBlank()
             if (interesting) {
@@ -339,7 +355,6 @@ class AgentService : AccessibilityService() {
     private fun point(x: Int, y: Int, prefs: Prefs) {
         if (!prefs.showPointer) return
         overlay?.pointAt(x, y)
-        Thread.sleep(450)
     }
 
     private fun click(id: Int, prefs: Prefs): String {
@@ -384,7 +399,7 @@ class AgentService : AccessibilityService() {
             if (picked.isPassword) return "비밀번호 입력창은 건드리지 않음"
             picked.performAction(AccessibilityNodeInfo.ACTION_CLICK)
             picked.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
-            Thread.sleep(300)
+            Thread.sleep(90)
         }
         val focused = targetRoot()?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
         val target = focused ?: picked ?: return "입력창이 없음"
@@ -416,7 +431,7 @@ class AgentService : AccessibilityService() {
         val launch = pm.getLaunchIntentForPackage(match.activityInfo.packageName) ?: return "실행 불가"
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         startActivity(launch)
-        Thread.sleep(1200)
+        Thread.sleep(280)
         return "ok: ${match.loadLabel(pm)}"
     }
 

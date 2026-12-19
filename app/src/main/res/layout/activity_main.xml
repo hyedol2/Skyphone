@@ -1,180 +1,388 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="#F4F7FC"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="18dp"
+        android:paddingTop="22dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="28dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="SkyPhone"
-            android:textSize="24sp"
+            android:textColor="#172033"
+            android:textSize="30sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/tvStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" />
-
-        <Button
-            android:id="@+id/btnAccess"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="1. 접근성 설정 열기 (SkyPhone 켜기)" />
-
-        <Button
-            android:id="@+id/btnMicPerm"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="2. 마이크 권한 허용 (음성 명령용)" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="AI 연결"
-            android:textStyle="bold" />
-
-        <Spinner
-            android:id="@+id/spProvider"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-        <EditText
-            android:id="@+id/etUrl"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="API 주소 (OpenAI 호환)"
-            android:inputType="textUri" />
-
-        <EditText
-            android:id="@+id/etKey"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="API 키"
-            android:inputType="textPassword" />
-
-        <EditText
-            android:id="@+id/etModel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="모델 이름"
-            android:inputType="text" />
-
-        <CheckBox
-            android:id="@+id/cbVision"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="스크린샷도 모델에 보내기 (이미지 지원 모델)" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="사용 환경"
-            android:textStyle="bold" />
-
-        <Spinner
-            android:id="@+id/spLang"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-        <CheckBox
-            android:id="@+id/cbBubble"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="플로팅 버튼 표시" />
-
-        <CheckBox
-            android:id="@+id/cbAutoVoice"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="음성 인식 끝나면 바로 실행" />
-
-        <CheckBox
-            android:id="@+id/cbTts"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="완료 메시지를 소리로 읽어주기" />
-
-        <CheckBox
-            android:id="@+id/cbPointer"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="탭하기 전에 붉은 원으로 위치 표시" />
-
-        <CheckBox
-            android:id="@+id/cbConfirm"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="모든 행동 전에 허용/취소 묻기 (안전)" />
-
-        <EditText
-            android:id="@+id/etSteps"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="최대 단계 수 (기본 25)"
-            android:inputType="number" />
-
-        <Button
-            android:id="@+id/btnSave"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="설정 저장" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="바로 실행"
-            android:textStyle="bold" />
-
-        <EditText
-            android:id="@+id/etCommand"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="명령 (예: 유튜브 열어서 날씨 검색해줘)"
-            android:inputType="textMultiLine" />
+            android:layout_marginTop="4dp"
+            android:text="말하면 움직이는 나만의 AI 폰 에이전트"
+            android:textColor="#65728A"
+            android:textSize="14sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:layout_marginTop="18dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="상태"
+                android:textColor="#172033"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:lineSpacingExtra="3dp"
+                android:textColor="#59677F"
+                android:textSize="13sp" />
 
             <Button
-                android:id="@+id/btnMic"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="음성" />
+                android:id="@+id/btnAccess"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="13dp"
+                android:allCaps="false"
+                android:background="@drawable/bg_button_primary"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="접근성 서비스 설정"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold" />
 
             <Button
-                android:id="@+id/btnRun"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="실행" />
-
-            <Button
-                android:id="@+id/btnStop"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="중지" />
+                android:id="@+id/btnMicPerm"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="7dp"
+                android:allCaps="false"
+                android:background="@drawable/bg_button_secondary"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="마이크 권한 허용"
+                android:textColor="#2458C7" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/tvLog"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:textIsSelectable="true"
-            android:textSize="12sp" />
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="AI 연결"
+                android:textColor="#172033"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/spProvider"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_text_field"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp" />
+
+            <EditText
+                android:id="@+id/etUrl"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_text_field"
+                android:hint="API 주소 (OpenAI 호환)"
+                android:inputType="textUri"
+                android:paddingStart="13dp"
+                android:paddingEnd="13dp"
+                android:textColor="#172033"
+                android:textColorHint="#8994A8"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/etKey"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_text_field"
+                android:hint="API 키"
+                android:inputType="textPassword"
+                android:paddingStart="13dp"
+                android:paddingEnd="13dp"
+                android:textColor="#172033"
+                android:textColorHint="#8994A8"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/etModel"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_text_field"
+                android:hint="모델 이름"
+                android:inputType="text"
+                android:paddingStart="13dp"
+                android:paddingEnd="13dp"
+                android:textColor="#172033"
+                android:textColorHint="#8994A8"
+                android:textSize="14sp" />
+
+            <CheckBox
+                android:id="@+id/cbVision"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:buttonTint="#246BFD"
+                android:text="스크린샷도 모델에 보내기 (이미지 지원 모델)"
+                android:textColor="#59677F"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="음성 및 동작"
+                android:textColor="#172033"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/spLang"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="9dp"
+                android:background="@drawable/bg_text_field"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp" />
+
+            <CheckBox
+                android:id="@+id/cbAlwaysListen"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:buttonTint="#246BFD"
+                android:text="항상 듣기 · ‘스카이폰’이라고 부르면 명령 대기"
+                android:textColor="#172033"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="34dp"
+                android:layout_marginBottom="5dp"
+                android:text="켜져 있는 동안 마이크가 활성화됩니다. 상태 알림에서 언제든 끌 수 있어요. 기기 내 인식이 지원되지 않으면 기본 음성 인식 서비스가 오디오를 처리할 수 있습니다."
+                android:textColor="#7A879C"
+                android:textSize="12sp" />
+
+            <CheckBox
+                android:id="@+id/cbBubble"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:buttonTint="#246BFD"
+                android:text="플로팅 버튼 표시"
+                android:textColor="#59677F"
+                android:textSize="13sp" />
+
+            <CheckBox
+                android:id="@+id/cbAutoVoice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:buttonTint="#246BFD"
+                android:text="음성 인식이 끝나면 바로 실행 (수동 음성 버튼)"
+                android:textColor="#59677F"
+                android:textSize="13sp" />
+
+            <CheckBox
+                android:id="@+id/cbTts"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:buttonTint="#246BFD"
+                android:text="완료 메시지를 소리로 읽어주기"
+                android:textColor="#59677F"
+                android:textSize="13sp" />
+
+            <CheckBox
+                android:id="@+id/cbPointer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:buttonTint="#246BFD"
+                android:text="탭하기 전에 위치 표시"
+                android:textColor="#59677F"
+                android:textSize="13sp" />
+
+            <CheckBox
+                android:id="@+id/cbConfirm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:buttonTint="#246BFD"
+                android:text="모든 행동 전에 허용 / 취소 묻기"
+                android:textColor="#59677F"
+                android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/etSteps"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="5dp"
+                android:background="@drawable/bg_text_field"
+                android:hint="최대 작업 단계 (기본 25)"
+                android:inputType="number"
+                android:paddingStart="13dp"
+                android:paddingEnd="13dp"
+                android:textColor="#172033"
+                android:textColorHint="#8994A8"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="작업 실행"
+                android:textColor="#172033"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/etCommand"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_text_field"
+                android:gravity="top|start"
+                android:hint="예: 유튜브 열어서 날씨 검색해 줘"
+                android:inputType="textMultiLine|textCapSentences"
+                android:minHeight="90dp"
+                android:padding="13dp"
+                android:textColor="#172033"
+                android:textColorHint="#8994A8"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnMic"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_marginEnd="5dp"
+                    android:layout_weight="1"
+                    android:allCaps="false"
+                    android:background="@drawable/bg_button_secondary"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="음성"
+                    android:textColor="#2458C7" />
+
+                <Button
+                    android:id="@+id/btnRun"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_marginStart="5dp"
+                    android:layout_marginEnd="5dp"
+                    android:layout_weight="1"
+                    android:allCaps="false"
+                    android:background="@drawable/bg_button_primary"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="실행"
+                    android:textColor="#FFFFFF"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnStop"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:allCaps="false"
+                    android:background="@drawable/bg_button_secondary"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="중지"
+                    android:textColor="#2458C7" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnSave"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:allCaps="false"
+                android:background="@drawable/bg_button_primary"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="설정 저장"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="활동 기록"
+                android:textColor="#172033"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvLog"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:maxHeight="260dp"
+                android:minHeight="40dp"
+                android:textColor="#59677F"
+                android:textIsSelectable="true"
+                android:textSize="12sp" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

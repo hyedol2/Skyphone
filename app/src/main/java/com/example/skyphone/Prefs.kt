@@ -22,7 +22,10 @@ class Prefs(ctx: Context) {
         get() = str("apiKey", "")
         set(v) = put("apiKey", v)
     var model: String
-        get() = str("model", PRESETS[0].third)
+        get() = str("model", PRESETS[0].third).let {
+            // Migrate the old preset to the current low-latency model.
+            if (it == "gemini-2.5-flash") "gemini-3.5-flash-lite" else it
+        }
         set(v) = put("model", v)
     var useVision: Boolean
         get() = bool("useVision", false)
@@ -30,6 +33,9 @@ class Prefs(ctx: Context) {
     var language: String
         get() = str("language", "")
         set(v) = put("language", v)
+    var alwaysListen: Boolean
+        get() = bool("alwaysListen", false)
+        set(v) = put("alwaysListen", v)
     var showBubble: Boolean
         get() = bool("showBubble", true)
         set(v) = put("showBubble", v)
@@ -58,9 +64,9 @@ class Prefs(ctx: Context) {
     companion object {
         // 이름, OpenAI 호환 주소, 기본 모델
         val PRESETS = listOf(
-            Triple("Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash"),
+            Triple("Google Gemini · 빠른 응답", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-3.5-flash-lite"),
             Triple("OpenAI", "https://api.openai.com/v1", "gpt-4o-mini"),
-            Triple("OpenRouter", "https://openrouter.ai/api/v1", "google/gemini-2.5-flash"),
+            Triple("OpenRouter", "https://openrouter.ai/api/v1", "google/gemini-3.5-flash-lite"),
             Triple("Ollama (같은 와이파이의 PC)", "http://192.168.0.10:11434/v1", "qwen3-vl:2b-instruct"),
             Triple("직접 입력", "", "")
         )

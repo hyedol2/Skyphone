@@ -39,7 +39,9 @@ class OverlayController(private val svc: AgentService) {
     private val prefs = Prefs(svc)
     private val dm = svc.resources.displayMetrics
 
-    private var bubble: TextView? = null
+    private var bubble: SkyOrbView? = null
+    private var bubbleParams: WindowManager.LayoutParams? = null
+    private var messageBubble: TextView? = null
     private var panel: LinearLayout? = null
     private var input: EditText? = null
     private var status: TextView? = null
@@ -47,6 +49,7 @@ class OverlayController(private val svc: AgentService) {
     private var recognizer: SpeechRecognizer? = null
     private var listening = false
     private var running = false
+    private var alwaysListening = false
     private var lastStatus = ""
 
     private val blue = 0xFF1A73E8.toInt()
@@ -107,11 +110,58 @@ class OverlayController(private val svc: AgentService) {
     fun setRunning(b: Boolean) {
         ui.post {
             running = b
-            bubble?.let {
-                it.text = if (b) "■" else "S"
-                it.background = shape(if (b) red else blue, 0, true)
-            }
+            bubble?.setState(running, alwaysListening)
         }
+    }
+
+    fun setListening(enabled: Boolean, voiceLevel: Float = 0f) {
+        ui.post {
+            alwaysListening = enabled
+            bubble?.setState(running, alwaysListening)
+            bubble?.setVoiceLevel(voiceLevel)
+        }
+    }
+
+    /** Small floating status caption near the orb. */
+    fun showMessage(message: String, durationMs: Long = 2200L) {
+        if (message.isBlank()) return
+        ui.post { showMessageNow(message, durationMs) }
+    }
+
+    private fun showMessageNow(message: String, durationMs: Long) {
+        messageBubble?.let { old ->
+            old.animate().cancel()
+            try { wm.removeView(old) } catch (_: Exception) {}
+        }
+        val tv = TextView(svc)
+        tv.text = message.take(100)
+        tv.setTextColor(Color.WHITE)
+        tv.textSize = 12.5f
+        tv.maxLines = 3
+        tv.setPadding(dp(13), dp(9), dp(13), dp(9))
+        tv.background = shape(0xEE17243B.toInt(), dp(16))
+        tv.elevation = dp(12).toFloat()
+        val width = minOf(dp(236), dm.widthPixels - dp(24))
+        val p = lp(width, WindowManager.LayoutParams.WRAP_CONTENT, false)
+        val bx = bubbleParams?.x ?: (dm.widthPixels - dp(58))
+        val by = bubbleParams?.y ?: (dm.heightPixels * 0.4f).toInt()
+        p.x = if (bx < dm.widthPixels / 2) (bx + dp(62)).coerceAtMost(dm.widthPixels - width)
+            else (bx - width - dp(8)).coerceAtLeast(0)
+        p.y = (by + dp(4)).coerceIn(dp(32), (dm.heightPixels - dp(88)).coerceAtLeast(dp(32)))
+        try {
+            wm.addView(tv, p)
+            messageBubble = tv
+            tv.alpha = 0f
+            tv.animate().alpha(1f).setDuration(150L).start()
+            ui.postDelayed({
+                if (messageBubble === tv) {
+                    tv.animate().alpha(0f).setDuration(180L).withEndAction {
+                        try { wm.removeView(tv) } catch (_: Exception) {}
+                        if (messageBubble === tv) messageBubble = null
+                    }.start()
+                }
+            }, durationMs)
+        } catch (_: Exception) { messageBubble = null }
     }
 
     fun setHidden(h: Boolean) {
@@ -119,6 +169,7 @@ class OverlayController(private val svc: AgentService) {
             val v = if (h) View.INVISIBLE else View.VISIBLE
             bubble?.visibility = v
             panel?.visibility = v
+            messageBubble?.visibility = v
         }
     }
 
@@ -191,6 +242,7 @@ class OverlayController(private val svc: AgentService) {
         ui.post {
             stopListening()
             removeBubble()
+            removeMessageBubble()
             removePanel()
         }
     }
@@ -204,16 +256,10 @@ class OverlayController(private val svc: AgentService) {
 
     private fun createBubble() {
         if (bubble != null) return
-        val size = dp(52)
-        val tv = TextView(svc)
-        tv.text = if (running) "■" else "S"
-        tv.gravity = Gravity.CENTER
-        tv.textSize = 20f
-        tv.setTextColor(Color.WHITE)
-        tv.typeface = Typeface.DEFAULT_BOLD
-        tv.background = shape(if (running) red else blue, 0, true)
-        tv.elevation = dp(6).toFloat()
-
+        val size = dp(58)
+        val orb = SkyOrbView(svc)
+        orb.contentDescription = "SkyPhone 플로팅 버튼"
+        orb.setState(running, alwaysListening)
         val p = lp(size, size, false)
         p.x = if (prefs.bubbleX < 0) dm.widthPixels - size else prefs.bubbleX
         p.y = if (prefs.bubbleY < 0) (dm.heightPixels * 0.4f).toInt() else prefs.bubbleY
@@ -223,7 +269,7 @@ class OverlayController(private val svc: AgentService) {
         var startX = 0
         var startY = 0
         var moved = false
-        tv.setOnTouchListener { _, e ->
+        orb.setOnTouchListener { _, e ->
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     downX = e.rawX; downY = e.rawY
@@ -237,15 +283,17 @@ class OverlayController(private val svc: AgentService) {
                     if (moved) {
                         p.x = startX + dx
                         p.y = startY + dy
-                        try { wm.updateViewLayout(tv, p) } catch (_: Exception) {}
+                        try { wm.updateViewLayout(orb, p) } catch (_: Exception) {}
                     }
                 }
                 MotionEvent.ACTION_UP -> {
                     if (moved) {
                         p.x = if (p.x + size / 2 < dm.widthPixels / 2) 0 else dm.widthPixels - size
-                        try { wm.updateViewLayout(tv, p) } catch (_: Exception) {}
+                        p.y = p.y.coerceIn(dp(24), (dm.heightPixels - size - dp(24)).coerceAtLeast(dp(24)))
+                        try { wm.updateViewLayout(orb, p) } catch (_: Exception) {}
                         prefs.bubbleX = p.x
                         prefs.bubbleY = p.y
+                        bubbleParams = p
                     } else {
                         onBubbleTap()
                     }
@@ -254,14 +302,25 @@ class OverlayController(private val svc: AgentService) {
             true
         }
         try {
-            wm.addView(tv, p)
-            bubble = tv
+            wm.addView(orb, p)
+            bubble = orb
+            bubbleParams = p
         } catch (_: Exception) {}
     }
 
     private fun removeBubble() {
         bubble?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         bubble = null
+        bubbleParams = null
+        removeMessageBubble()
+    }
+
+    private fun removeMessageBubble() {
+        messageBubble?.let {
+            it.animate().cancel()
+            try { wm.removeView(it) } catch (_: Exception) {}
+        }
+        messageBubble = null
     }
 
     private fun onBubbleTap() {

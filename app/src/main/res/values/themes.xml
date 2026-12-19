@@ -1,3 +1,12 @@
 <resources>
-    <style name="Theme.SkyPhone" parent="Theme.AppCompat.DayNight.DarkActionBar" />
+    <style name="Theme.SkyPhone" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#246BFD</item>
+        <item name="colorPrimaryDark">#1749B8</item>
+        <item name="colorAccent">#246BFD</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:statusBarColor">#F4F7FC</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">#F4F7FC</item>
+    </style>
 </resources>

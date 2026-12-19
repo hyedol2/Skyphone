@@ -74,11 +74,13 @@ object LlmClient {
             )
             .put("tools", TOOLS)
             .put("tool_choice", "auto")
+            .put("temperature", 0.1)
+            .put("max_tokens", 220)
 
         val conn = URL(p.baseUrl.trimEnd('/') + "/chat/completions").openConnection() as HttpURLConnection
         conn.requestMethod = "POST"
-        conn.connectTimeout = 15000
-        conn.readTimeout = 60000
+        conn.connectTimeout = 8000
+        conn.readTimeout = 30000
         conn.doOutput = true
         conn.setRequestProperty("Content-Type", "application/json")
         conn.setRequestProperty("Authorization", "Bearer ${p.apiKey}")

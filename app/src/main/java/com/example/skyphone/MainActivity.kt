@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.os.Build
 import android.provider.Settings
 import android.speech.RecognizerIntent
 import android.view.View
@@ -32,6 +33,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var spLang: Spinner
     private lateinit var cbVision: CheckBox
     private lateinit var cbBubble: CheckBox
+    private lateinit var cbAlwaysListen: CheckBox
     private lateinit var cbAutoVoice: CheckBox
     private lateinit var cbTts: CheckBox
     private lateinit var cbPointer: CheckBox
@@ -48,6 +50,12 @@ class MainActivity : AppCompatActivity() {
     private val micPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         Toast.makeText(this, if (granted) "마이크 허용됨" else "마이크 권한이 거부됨", Toast.LENGTH_SHORT).show()
         updateStatus()
+        if (granted && prefs.alwaysListen) requestNotificationPermissionAndStart()
+    }
+
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        // Android 13+: start even when notifications are denied; the system still exposes the active FGS.
+        startAlwaysListenService()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,6 +74,7 @@ class MainActivity : AppCompatActivity() {
         spLang = findViewById(R.id.spLang)
         cbVision = findViewById(R.id.cbVision)
         cbBubble = findViewById(R.id.cbBubble)
+        cbAlwaysListen = findViewById(R.id.cbAlwaysListen)
         cbAutoVoice = findViewById(R.id.cbAutoVoice)
         cbTts = findViewById(R.id.cbTts)
         cbPointer = findViewById(R.id.cbPointer)
@@ -77,6 +86,7 @@ class MainActivity : AppCompatActivity() {
         etSteps.setText(prefs.maxSteps.toString())
         cbVision.isChecked = prefs.useVision
         cbBubble.isChecked = prefs.showBubble
+        cbAlwaysListen.isChecked = prefs.alwaysListen
         cbAutoVoice.isChecked = prefs.autoRunVoice
         cbTts.isChecked = prefs.tts
         cbPointer.isChecked = prefs.showPointer
@@ -143,8 +153,9 @@ class MainActivity : AppCompatActivity() {
         val acc = if (AgentService.instance != null) "켜짐" else "꺼짐"
         val mic = if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
             "허용됨" else "필요"
-        tvStatus.text = "접근성 서비스: $acc\n마이크 권한: $mic" +
-            (if (AgentService.instance == null) "\n→ 접근성 설정에서 SkyPhone을 켜면 화면에 S 버튼이 나타나요." else "")
+        val listening = if (AlwaysListenService.active) "켜짐" else "꺼짐"
+        tvStatus.text = "접근성 서비스: $acc  ·  마이크 권한: $mic\n항상 듣기: $listening" +
+            (if (AgentService.instance == null) "\n→ 접근성 설정에서 SkyPhone을 켜면 플로팅 버튼이 나타나요." else "")
     }
 
     private fun saveSettings() {
@@ -155,12 +166,49 @@ class MainActivity : AppCompatActivity() {
         prefs.useVision = cbVision.isChecked
         prefs.language = Prefs.LANGS[spLang.selectedItemPosition].second
         prefs.showBubble = cbBubble.isChecked
+        prefs.alwaysListen = cbAlwaysListen.isChecked
         prefs.autoRunVoice = cbAutoVoice.isChecked
         prefs.tts = cbTts.isChecked
         prefs.showPointer = cbPointer.isChecked
         prefs.confirmEach = cbConfirm.isChecked
         prefs.maxSteps = (etSteps.text.toString().toIntOrNull() ?: 25).coerceIn(3, 60)
         AgentService.instance?.applyBubble()
+        syncAlwaysListen()
+    }
+
+    private fun syncAlwaysListen() {
+        if (!prefs.alwaysListen) {
+            stopService(Intent(this, AlwaysListenService::class.java))
+            AgentService.instance?.updateVoiceState(false, 0f)
+            updateStatus()
+            return
+        }
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            micPermission.launch(Manifest.permission.RECORD_AUDIO)
+            return
+        }
+        requestNotificationPermissionAndStart()
+    }
+
+    private fun requestNotificationPermissionAndStart() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            startAlwaysListenService()
+        }
+    }
+
+    private fun startAlwaysListenService() {
+        if (!prefs.alwaysListen) return
+        try {
+            val intent = Intent(this, AlwaysListenService::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(intent) else startService(intent)
+            Toast.makeText(this, "항상 듣기 켜짐 · ‘스카이폰’이라고 불러 보세요", Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "항상 듣기를 시작하지 못했어요: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+        updateStatus()
     }
 
     private fun runCommand() {
